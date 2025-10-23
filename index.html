@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>入力と表示</title>
+<style>
+  
+  .highlight {
+    background-color: #fff7c2;
+    box-shadow: 0 0 0 3px #ffe680 inset;
+  }
+</style>
+</head>
+<body>
+
+<input id="textBox" type="text" placeholder="ここに文字を入力してね">
+<button id="showBtn">表示</button>
+
+<button id="bgBtn">背景色を変更</button>
+
+<p id="resultArea"></p>
+
+<button id="addBtn">テーブルに追加</button>
+<span>追加件数：<strong id="count">0</strong></span>
+
+<table border="1" style="margin-top:8px;">
+  <thead>
+    <tr><th>テキスト</th><th>操作</th></tr>
+  </thead>
+  <tbody id="tbody"></tbody>
+</table>
+
+<script>
+
+  const textBox = document.getElementById("textBox");
+  const showBtn = document.getElementById("showBtn");
+  const resultArea = document.getElementById("resultArea");
+  const bgBtn      = document.getElementById("bgBtn");
+
+  showBtn.addEventListener("click", () => {
+    const text = textBox.value.trim();
+
+    if (text === "") {
+      alert("入力値が空です。"); 
+        return;}
+      resultArea.textContent = text; 
+      resultArea.classList.toggle("highlight"); 
+  });
+
+  const colors = ['lightblue','lightgreen','lightcoral'];
+  let colorIndex = 0;
+  bgBtn.addEventListener('click', () => {
+    document.body.style.backgroundColor = colors[colorIndex];
+    colorIndex = (colorIndex + 1) % colors.length;
+    });
+
+const addBtn  = document.getElementById("addBtn");
+const tbody   = document.getElementById("tbody");
+const countEl = document.getElementById("count");
+
+function currentCount() {
+  return tbody.querySelectorAll("tr").length;
+}
+
+function updateCountAndToggleShow() {
+  const n = currentCount();
+  countEl.textContent = n;
+  if (n >= 3) {
+    showBtn.style.display = "none";    
+  } else {
+    showBtn.style.display = ""; 
+  }
+}
+
+function createRow(text) {
+  const tr = document.createElement("tr");
+  const tdText = document.createElement("td");
+  const tdOp   = document.createElement("td");
+  const delBtn = document.createElement("button");
+
+  tdText.textContent = text;
+  delBtn.textContent = "削除";
+
+  delBtn.addEventListener("click",() => {
+    tr.remove(); 
+    updateCountAndToggleShow();  
+  });
+
+  tdOp.appendChild(delBtn);
+  tr.append(tdText, tdOp);
+  return tr;
+}
+
+addBtn.addEventListener("click", () => {
+  const text = textBox.value.trim();
+  if (!text) { alert("入力値が空です。"); return; }
+
+  while (currentCount() >= 3) {
+    const firstRow = tbody.firstElementChild; 
+    if (firstRow) firstRow.remove();
+  }
+
+
+  const row = createRow(text); 
+  tbody.appendChild(row);    
+  updateCountAndToggleShow();   
+
+  textBox.value = "";
+  textBox.focus();
+});
+
+updateCountAndToggleShow();
+
+for (let i = 1; i <= 5; i++) {
+  console.log('ループ回数:', i);
+}
+
+
+
+</script>
+
+</body>
+</html>
